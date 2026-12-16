@@ -22,6 +22,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--text);font-size:15px
 :root{--topgap:48px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-top:calc(env(safe-area-inset-top,0px) + var(--topgap))}
+#view .wrap{padding-top:0}
 header{position:relative;z-index:5;background:var(--bg);padding-block:14px 10px;display:flex;flex-direction:column;gap:10px}
 h1{font-family:var(--display);font-weight:800;font-size:34px;line-height:1;margin:0;letter-spacing:.01em;text-transform:uppercase}
 .sub{color:var(--muted);font-size:14px;margin:0}
@@ -184,17 +185,6 @@ summary{color:#ff5c66}
       <button id="tab-H" role="tab" aria-selected="false" data-view="H">Zile<span class="tag">progres</span></button>
     </div>
   </header>
-
-  <section class="rules" id="rules"><details>
-    <summary>Regulile simple</summary>
-    <ul>
-      <li>Fiecare set: te oprești când mai poți face 1–2 repetări.</li>
-      <li>Pauză: 2 min între seturi, la toate exercițiile.</li>
-      <li>Ai făcut numărul maxim de repetări la toate seturile? Data viitoare pui greutate mai mare.</li>
-      <li>6 zile pe săptămână: Push → Pull → Picioare → Push → Pull → Picioare. Odihnă o zi, apoi o iei de la capăt.</li>
-      <li><b>⇄ Schimbă</b> = faci alt exercițiu în loc. <b>Skip azi</b> = nu-l faci azi, dar rămâne în program data viitoare.</li>
-    </ul>
-  </details></section>
 
   <main id="view"></main>
 <div class="savebar"><div class="in">
@@ -540,7 +530,6 @@ function render(){
   for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", String(b.dataset.view === view));
   const nd = nextDay();
   for (const k of ORDER) document.getElementById("tag" + k).textContent = nd === k ? "la rând" : "";
-  document.getElementById("rules").hidden = view === "H";
   document.querySelector(".savebar").hidden = view === "H";
   const root = document.getElementById("view"); root.replaceChildren();
   if (view === "H") return renderHistory(root);
