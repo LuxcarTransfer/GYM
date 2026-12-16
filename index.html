@@ -20,7 +20,7 @@
 body{background:var(--bg);color:var(--fg);font-family:var(--text);font-size:15px;line-height:1.45;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-top:18px}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 10px;display:flex;flex-direction:column;gap:10px}
 h1{font-family:var(--display);font-weight:800;font-size:34px;line-height:1;margin:0;letter-spacing:.01em;text-transform:uppercase}
 .sub{color:var(--muted);font-size:14px;margin:0}
@@ -991,7 +991,8 @@ function autoFinishOld(){
 
 /* ---------- header: only tabs stay pinned ---------- */
 function pinTabs(){ const h = document.querySelector("header"), t = h.firstElementChild;
-  h.style.top = "calc(env(safe-area-inset-top, 0px) - " + (t.offsetHeight + 16) + "px)"; }
+  const cs = getComputedStyle(h), hide = parseFloat(cs.paddingTop) + t.offsetHeight + parseFloat(cs.rowGap || cs.gap || 10) - 6;
+  h.style.top = "calc(env(safe-area-inset-top, 0px) - " + hide + "px)"; }
 window.addEventListener("resize", pinTabs);
 
 /* ---------- boot ---------- */
