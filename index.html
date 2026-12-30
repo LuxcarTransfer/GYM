@@ -75,6 +75,8 @@ summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent)}
 .done-toast div{background:var(--card);color:var(--fg);border-radius:18px;padding:22px 26px;font:700 20px var(--text);text-align:center;max-width:80vw}
 .set.dual{grid-template-columns:28px 1fr 1fr 48px}
 .set.dual input{padding-right:64px}
+.donebtn{width:100%;padding:14px;font-size:17px}
+.donebtn[aria-pressed="false"]{background:var(--input);color:var(--fg);box-shadow:none;border:1px solid var(--line)}
 .timer button{font:600 13px var(--text);background:transparent;color:var(--bg);border:1px solid currentColor;border-radius:8px;padding:4px 8px;cursor:pointer}
 .hist{display:grid;gap:10px}
 .hist .h{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -342,7 +344,7 @@ const EX = {
 const P = id => EX[id] || pick(id);
 const lateralFix = Object.assign({}, pick("lateral"), {how:"Ca să simți UMĂRUL, nu spatele: ia mai puțin (4–5 kg). Apleacă-te puțin în față, coatele ușor îndoite, și ridică ganterele în lateral ca și cum ai împinge cu COATELE spre pereți, nu cu mâinile în sus. Oprește-te la nivelul umerilor, nu ridica umerii spre urechi (aia e trapez). Coboară în 2–3 secunde. Dacă simți arsură pe partea laterală a umărului, e corect."});
 const pushAny = Object.assign({}, pick("pushdown"), {ro:"Triceps la scripete (bară sau frânghie)", look:"Aparatul cu cablu, scripetele sus. Folosește ce e liber: bara scurtă sau frânghia. Notează în ce ai făcut dacă vrei."});
-const overheadT = Object.assign({}, {id:"overhead", en:"Overhead triceps extension", reps:"10–15", unit:"kg", rest:75, look:"Aparatul cu cablu (scripete jos sau la mijloc) cu frânghia, sau o ganteră ținută cu ambele mâini.", q:"cable overhead triceps extension"}, {sets:2, ro:"Triceps peste cap (la final)", how:"După triceps la scripete, ca să-l termini. Cablul cu frânghia sau o ganteră: greutatea deasupra capului, coboar-o în spatele capului îndoind doar coatele, apoi împinge sus."});
+const overheadT = Object.assign({}, {id:"overhead", en:"Overhead triceps extension", reps:"10–15", unit:"kg", rest:75, look:"Aparatul cu cablu (scripete jos sau la mijloc) cu frânghia, sau o ganteră ținută cu ambele mâini.", q:"cable overhead triceps extension"}, {sets:2, ro:"Triceps peste cap la cablu", how:"După triceps la scripete, ca să-l termini. Cablul cu frânghia sau o ganteră: greutatea deasupra capului, coboar-o în spatele capului îndoind doar coatele, apoi împinge sus."});
 const NEWPLAN = {
   U1: [P("pullup"), EX.bench, P("row"), P("shoulderpress"), lateralFix, EX.cablecurl, pushAny, overheadT],
   L1: [EX.squat, P("legpress"), P("legext"), P("calf"), EX.backext, EX.legraise, P("shrug")],
@@ -451,16 +453,59 @@ LIB.farmer = {id:"farmer", ro:"Mersul fermierului (antebraț + priză)", en:"Far
   how:"Stai drept, umerii jos, strânge ganterele tare și mergi cu pași mici 30–40 de pași. Scrie în repetări câți pași ai făcut. Super pentru priză: te ajută la tracțiuni și la deadlift.",
   q:"farmers walk dumbbell"};
 LIB.cablecrunch = Object.assign({}, LIB.cablecrunch || {}, {sets:3});
+LIB.cablelateral = {id:"cablelateral", ro:"Ridicări laterale la cablu", en:"Cable lateral raise", sets:3, reps:"12–20", unit:"kg", rest:120, muscles:["sidedelt"],
+  look:"Scripetele jos de tot, cu mânerul simplu (D). Stai lateral față de aparat.",
+  how:"Prinzi mânerul cu mâna mai departe de aparat, cablul trece prin fața corpului. Ridici brațul lateral până la înălțimea umărului, cotul ușor îndoit, și cobori încet. Cablul ține tensiunea și jos, de asta simți umărul mai bine decât cu gantera. Faci toate repetările pe o parte, apoi pe cealaltă.",
+  q:"cable lateral raise"};
+LIB.bayesian = {id:"bayesian", ro:"Biceps Bayesian la cablu (braț în spate)", en:"Bayesian cable curl", sets:3, reps:"10–12", unit:"kg", rest:120, muscles:["biceps"],
+  look:"Scripetele jos, mâner simplu. Stai cu spatele la aparat, un pas în față.",
+  how:"Brațul rămâne întins ușor în spatele corpului, de acolo pornește mișcarea. Îndoi cotul și aduci mânerul spre umăr, fără să miști cotul în față. Bicepsul lucrează întins la maxim, ceea ce ajută mult la creștere. Coboară încet, câte o mână.",
+  q:"bayesian cable curl"};
+LIB.preacher = {id:"preacher", ro:"Biceps la pupitru (preacher) cu ganteră", en:"Dumbbell preacher curl", sets:3, reps:"10–12", unit:"kg", rest:120, muscles:["biceps"],
+  look:"Banca cu pupitru înclinat (sau spătarul unei bănci reglabile), o ganteră.",
+  how:"Brațul stă lipit pe pupitru, cotul fix. Ridici gantera până sus, strângi o secundă, apoi cobori foarte încet până aproape de braț întins. Nu sări de jos: partea de jos e cea care face bicepsul mare. Câte o mână.",
+  q:"dumbbell preacher curl"};
+LIB.concentration = {id:"concentration", ro:"Biceps concentrat cu ganteră", en:"Concentration curl", sets:3, reps:"10–12", unit:"kg", rest:120, muscles:["biceps"],
+  look:"Stai pe bancă, cotul sprijinit pe interiorul coapsei, o ganteră.",
+  how:"Cotul nu se mișcă. Ridici gantera spre umăr rotind ușor palma în afară, strângi tare sus 1–2 secunde, cobori încet. Greutate mică, control maxim: aici construiești „vârful” bicepsului.",
+  q:"concentration curl"};
+LIB.crossext = {id:"crossext", ro:"Triceps la cablu, extensie peste corp", en:"Cable cross-body triceps extension", sets:3, reps:"12–15", unit:"kg", rest:120, muscles:["triceps"],
+  look:"Scripetele sus, mâner simplu (sau doar bila de la capătul cablului). Stai lateral.",
+  how:"Prinzi cablul cu mâna opusă, peste corp, cotul la înălțimea pieptului. Întinzi brațul în lateral, în afară, până e drept, apoi revii încet. Cotul rămâne pe loc. Lucrează capul lateral al tricepsului, care dă forma „potcoavă”.",
+  q:"cable cross body triceps extension"};
+LIB.kickback = {id:"kickback", ro:"Triceps kickback la cablu", en:"Cable triceps kickback", sets:3, reps:"12–15", unit:"kg", rest:120, muscles:["triceps"],
+  look:"Scripetele jos, mâner simplu sau doar cablul. Te apleci în față, sprijinit cu cealaltă mână.",
+  how:"Brațul de sus stă lipit de corp, paralel cu podeaua. Întinzi doar antebrațul în spate până brațul e drept, strângi tricepsul 1 secundă, revii încet. Greutate mică, mișcare curată.",
+  q:"cable triceps kickback"};
+LIB.ropepush = Object.assign({}, LIB.pushdown || {}, {id:"ropepush", ro:"Triceps la scripete cu frânghie", en:"Rope triceps pushdown", sets:3, reps:"12–15", unit:"kg", rest:120, muscles:["triceps"],
+  how:"Coatele lipite de corp. Împingi frânghia în jos și la final desfaci capetele în lateral, strângând tricepsul. Revii încet până la 90°.", q:"rope triceps pushdown"});
+LIB.plank = {id:"plank", ro:"Planșă (plank)", en:"Plank", single:true, timeonly:true, reps:"cât poți", unit:"sec", muscles:["abs"],
+  look:"Pe saltea, sprijinit pe antebrațe și vârfuri.",
+  how:"Corpul drept ca o scândură: fesierii strânși, burta trasă, fără să lași șoldurile jos. Cronometrezi cu telefonul și scrii aici câte secunde ai ținut.",
+  q:"plank proper form"};
+LIB.absvideo = {id:"absvideo", ro:"Abdomen: antrenament video 5–7 min", en:"Abs workout (YouTube)", single:true, doneonly:true, reps:"5–7 min", unit:"", muscles:["abs"],
+  look:"Orice antrenament de abdomen de 5–7 minute de pe YouTube.",
+  how:"Pui un video de abdomen, îl faci până la capăt și apeși „Făcut”. Schimbă video-urile de la o zi la alta.",
+  q:"7 minute abs workout"};
+LIB.hipabd = {id:"hipabd", ro:"Abducții șold la aparat (hip abduction)", en:"Hip abduction machine", sets:3, reps:"10–15", unit:"kg", rest:120, muscles:["glutes"],
+  look:"Aparatul la care stai pe scaun cu pernele pe exteriorul genunchilor.",
+  how:"Împingi genunchii în afară cât poți, ții o secundă, revii încet fără să lași greutatea să cadă. Spatele lipit de spătar. Lucrează fesierii de pe lateral.",
+  q:"hip abduction machine"};
+LIB.hipadd = {id:"hipadd", ro:"Adducții șold la aparat (hip adduction)", en:"Hip adduction machine", sets:3, reps:"10–15", unit:"kg", rest:120, muscles:["quads"],
+  look:"Același tip de aparat, cu pernele pe interiorul genunchilor.",
+  how:"Strângi genunchii unul spre celălalt, ții o secundă, revii încet. Lucrează interiorul coapsei (adductorii).",
+  q:"hip adduction machine"};
+const DAY_SETS = { L1:{cablecurl:2, ropepush:2}, L2:{hammer:2, overhead:2}, P1:{bayesian:2}, P2:{hammer:2}, T1:{ropepush:2}, T2:{overhead:2} };
 const REST = 120;
 const DUAL_FMT = (s) => (s.w != null && s.w !== "" ? s.w + " dr" : "") + (s.w != null && s.w !== "" && s.r != null && s.r !== "" ? " + " : "") + (s.r != null && s.r !== "" ? s.r + " înd" : "") || "–";
 
 const DEFAULT_DAYS = {
-  P1:["bench","incline","platepress","lateral","pecfly","pushdown","overhead"],
-  T1:["pullup","deadlift","platerow","revpec","inclinecurl","hammer","wristcurl","shrug"],
-  L1:["legraise","squat","legcurl","legext","calf"],
-  P2:["chestpress","pecfly","incline","shoulderpress","lateral","pushdown","overhead"],
-  T2:["pullup","latpull","row","revpec","inclinecurl","revcurl","farmer","shrug"],
-  L2:["legraise","legpress","rdl","legcurl","calf","backext"]
+  P1:["bench","incline","platepress","cablelateral","pecfly","pushdown","overhead","kickback","bayesian","plank"],
+  T1:["pullup","deadlift","platerow","revpec","inclinecurl","bayesian","hammer","wristcurl","shrug","ropepush","plank"],
+  L1:["legraise","squat","legcurl","legext","calf","hipabd","hipadd","absvideo","cablecurl","ropepush"],
+  P2:["chestpress","pecfly","incline","shoulderpress","cablelateral","pushdown","overhead","kickback","hammer","plank"],
+  T2:["pullup","latpull","row","revpec","bayesian","preacher","revcurl","farmer","shrug","overhead","plank"],
+  L2:["legraise","legpress","rdl","legcurl","calf","hipabd","hipadd","backext","absvideo","hammer","overhead"]
 };
 const MUSCLE_KEYS = Object.keys(MNAME);
 
@@ -472,8 +517,8 @@ let drafts = {};   // day -> {list, skip:{}, sets:{id:[{w,r,done}]}, neg:{}, tod
 let db = null, sample = null, canImages = false;
 
 const ex = id => { const b = plan.custom[id] || LIB[id] || {id, ro:id, en:"", sets:3, reps:"8–12", unit:"kg", muscles:[], look:"", how:"", q:id};
-  return Object.assign({}, b, {rest: REST, sets: Math.max(3, b.sets || 3)}); };
-const fmtFor = (id, s) => (ex(id).dual ? s.map(DUAL_FMT).join("  ·  ") : fmtSets(s));
+  return Object.assign({}, b, {rest: REST, sets: b.single ? 1 : Math.max(3, b.sets || 3)}); };
+const fmtFor = (id, s) => { const x = ex(id); if (x.doneonly) return "făcut ✓"; if (x.timeonly) return s.map(v => v.r != null && v.r !== "" ? v.r + " sec" : "–").join("  "); return x.dual ? s.map(DUAL_FMT).join("  ·  ") : fmtSets(s); };
 const fmtDate = d => new Date(d).toLocaleDateString("ro-RO", {weekday:"short", day:"numeric", month:"short"});
 const todayKey = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 const fmtSets = s => s.map(v => (v.w != null && v.w !== "" ? v.w + "×" : "") + (v.r != null && v.r !== "" ? v.r : "–")).join("  ");
@@ -484,7 +529,7 @@ function nextDay(){ const h = history.find(x => ORDER.includes(x.day)); return h
 function draftFor(day){
   let d = drafts[day];
   if (!d) d = drafts[day] = {list: plan.days[day].slice(), skip:{}, sets:{}, neg:{}, today:{}, started:null, ts:0};
-  for (const id of d.list) if (!d.sets[id]) d.sets[id] = Array.from({length: ex(id).sets || 3}, () => ({w:"", r:"", done:false}));
+  for (const id of d.list) if (!d.sets[id]) d.sets[id] = Array.from({length: (DAY_SETS[day]||{})[id] || ex(id).sets || 3}, () => ({w:"", r:"", done:false}));
   return d;
 }
 function hasData(d){ return d && Object.values(d.sets).some(a => a.some(s => s.w !== "" || s.r !== "")); }
@@ -562,7 +607,7 @@ function card(d, id, i){
         el("h2", {text: x.ro}),
         el("div", {class:"en", text: x.en}),
         d.today[id] ? el("span", {class:"badge", text: d.today[id]}) : null),
-      el("div", {class:"target", text: (x.sets || 3) + " × " + (x.reps || "8–12")})),
+      el("div", {class:"target", text: x.single ? (x.reps || "") : ((DAY_SETS[view]||{})[x.id] || x.sets || 3) + " × " + (x.reps || "8–12")})),
     (() => { const b = el("div", {class:"body"}); b.innerHTML = bodySVG(ms); b.append(el("div", {class:"mlist"}, el("b", {text:"Lucrează: "}), ms.length ? ms.map(m => MNAME[m]).join(", ") : "—")); return b; })(),
     last ? el("div", {class:"last"}, "Data trecută (" + fmtDate(last.h.date) + "): ", el("b", {text: fmtFor(id, last.s)}))
          : el("div", {class:"last", text:"Prima dată: alege o greutate ușoară și vezi cum merge."}),
@@ -583,7 +628,17 @@ function card(d, id, i){
     const r = el("input", {type:"number", inputmode:"numeric", min:"0", placeholder: prev && prev.r != null ? String(prev.r) : "", "aria-label": `Set ${k+1} repetări`});
     r.value = s.r; r.addEventListener("input", () => { s.r = r.value; touch(view); });
     const ok = el("button", {type:"button", "aria-pressed": String(!!s.done), "aria-label": `Set ${k+1} gata`, text:"✓"});
-    ok.addEventListener("click", () => { s.done = !s.done; ok.setAttribute("aria-pressed", String(s.done)); touch(view); if (s.done) startTimer(REST); });
+    ok.addEventListener("click", () => { s.done = !s.done; ok.setAttribute("aria-pressed", String(s.done)); touch(view); if (s.done) sendStart(view); if (s.done && !x.single) startTimer(REST); });
+    if (x.doneonly) {
+      const b = el("button", {type:"button", class: "primary donebtn", "aria-pressed": String(!!s.done), text: s.done ? "✓ Făcut" : "Făcut"});
+      b.addEventListener("click", () => { s.done = !s.done; s.r = s.done ? 1 : ""; if (s.done) sendStart(view); b.textContent = s.done ? "✓ Făcut" : "Făcut"; b.setAttribute("aria-pressed", String(s.done)); touch(view); });
+      box.append(b); return;
+    }
+    if (x.timeonly) {
+      r.setAttribute("aria-label", "Secunde ținute");
+      box.append(el("div", {class:"set bw"}, el("span", {class:"n", text:"⏱"}), el("label", {}, r, el("span", {class:"unit", text:"sec"})), ok));
+      return;
+    }
     if (x.dual) {
       w.setAttribute("inputmode","numeric"); w.setAttribute("aria-label", `Set ${k+1} ${x.dual[0]}`); r.setAttribute("aria-label", `Set ${k+1} ${x.dual[1]}`);
       box.append(el("div", {class:"set dual"}, el("span", {class:"n", text: String(k+1)}), el("label", {}, w, el("span", {class:"unit", text:x.dual[0]})), el("label", {}, r, el("span", {class:"unit", text:x.dual[1]})), ok));
@@ -886,6 +941,11 @@ $("save").addEventListener("x-old", async () => {
 /* ---------- Google Sheet sync ---------- */
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbwIkuQc1wRFy2IaRyUhGxdoxtA4lteKE0-jy_ItoFMpIgCpr0xyl7yoKVtBfU17G_BN/exec";
 const sheetOn = () => SHEET_URL.startsWith("https://");
+function sendStart(day){
+  const d = drafts[day]; if (!d || d.startSent || !sheetOn()) return;
+  d.startSent = true;
+  fetch(SHEET_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({start:{day, name: DAYNAME[day] || day, ts: Date.now()}})}).catch(() => {});
+}
 function sendToSheet(list){
   if (!sheetOn() || !list.length) return Promise.resolve();
   return fetch(SHEET_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({workouts:list})}).catch(() => {});
@@ -912,7 +972,7 @@ async function syncSheet(){
 const REMAP = {c_mwj5dpbx:"legraise", c_mwj64q9s:"squat",
   c_mwda68r3:"legcurl", c_mx4nk7ip:"legcurl", c_mxadoijg:"legcurl", c_mxeiudw7:"legcurl", c_mxn6uuna:"legcurl",
   c_mwfmz3xl:"inclinecurl", c_mwk09vmt:"inclinecurl", c_mwox7enj:"inclinecurl", c_mx37ucbh:"inclinecurl", c_mx8y32cu:"inclinecurl", c_mxd82vg3:"inclinecurl", c_mxkcvq9w:"inclinecurl", curl_seated:"inclinecurl",
-  c_mwjz1x2u:"row", c_mx36px4u:"row", c_mx38niu5:"shoulderpress",
+  c_mwjz1x2u:"row", c_my2bvrhw:"cablelateral", c_my9majkw:"hipabd", c_my9mnnxt:"hipadd", c_my9n2w3s:"bayesian", c_mx36px4u:"row", c_mx38niu5:"shoulderpress",
   c_mx8zj4c3:"hammer", c_mxd8m8rq:"hammer",
   c_mxd8zw58:"shrug", c_mxke5bno:"shrug", c_mx8y3i9x:"shrug"};
 const FIXES = {
@@ -958,10 +1018,10 @@ function sendRemove(ids){
   fetch(SHEET_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({remove: ids})}).catch(() => {});
 }
 function migratePlan(){
-  if (plan.v === 5) return;
+  if (plan.v === 9) return;
   plan.days = JSON.parse(JSON.stringify(DEFAULT_DAYS));
   for (const k of Object.keys(REMAP)) delete plan.custom[k];
-  plan.v = 5; plan.ts = Date.now();
+  plan.v = 9; plan.ts = Date.now();
   for (const [day, d] of Object.entries(drafts)) {
     if (!plan.days[day] || !d) continue;
     const sets = {};
