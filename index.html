@@ -2,6 +2,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <title>Sala</title>
 <meta name="theme-color" content="#0b0c0e">
 
@@ -176,6 +177,7 @@ summary{color:#ff5c66}
     <div>
       <div class="topline"><h1>Sala <em>Alex</em></h1><span class="chip" id="sync">…</span></div>
       <p class="sub">Tot ce scrii se salvează pe loc, pe telefon.</p>
+      <button class="primary" id="pushBtn" type="button" hidden onclick="pushOn()" style="margin-top:10px;width:100%">🔔 Pornește notificările</button>
     </div>
     <div class="tabs" role="tablist">
       <button id="tab-P1" role="tab" aria-selected="true" data-view="P1">Push 1<span class="tag" id="tagP1"></span></button>
@@ -583,7 +585,7 @@ function render(){
   const box = el("div", {class:"wrap", style:"gap:12px"});
   if (d.started && hasData(d)) box.append(el("div", {class:"last"}, "Început: " + fmtDate(d.started) + " · ",
     el("button", {class:"ghost", type:"button", text:"Golește ziua", onclick: (e) => {
-      if (e.target.dataset.sure) { delete drafts[view]; draftFor(view); dirtyDays.add(view); drafts[view].ts = Date.now(); touch(null); render(); }
+      if (e.target.dataset.sure) { if (drafts[view] && drafts[view].pushId) pushWorkoutEnd(drafts[view].pushId); delete drafts[view]; draftFor(view); dirtyDays.add(view); drafts[view].ts = Date.now(); touch(null); render(); }
       else { e.target.dataset.sure = "1"; e.target.textContent = "Sigur? Apasă iar"; e.target.classList.add("warn"); }
     }})));
 
@@ -891,6 +893,7 @@ function finishDay(day, silent){
   const date = d.started || new Date().toISOString();
   const entry = {id: localKey(date) + "-" + day, date, day, exercises, names, neg};
   history = [entry, ...history.filter(h => h.id !== entry.id)].sort((a,b) => b.date.localeCompare(a.date));
+  if (d.pushId) pushWorkoutEnd(d.pushId);
   delete drafts[day]; dirtyDays.add(day);
   saveLocal(); sendToSheet([entry]);
   return entry;
@@ -942,9 +945,9 @@ $("save").addEventListener("x-old", async () => {
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbwIkuQc1wRFy2IaRyUhGxdoxtA4lteKE0-jy_ItoFMpIgCpr0xyl7yoKVtBfU17G_BN/exec";
 const sheetOn = () => SHEET_URL.startsWith("https://");
 function sendStart(day){
-  const d = drafts[day]; if (!d || d.startSent || !sheetOn()) return;
-  d.startSent = true;
-  fetch(SHEET_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({start:{day, name: DAYNAME[day] || day, ts: Date.now()}})}).catch(() => {});
+  const d = drafts[day]; if (!d || d.pushId) return;
+  d.pushId = day + "-" + Date.now(); saveLocal();
+  pushWorkoutStart(d.pushId);
 }
 function sendToSheet(list){
   if (!sheetOn() || !list.length) return Promise.resolve();
@@ -1098,6 +1101,52 @@ syncSheet();
     }, () => {});
     render();
   } catch(e) { clearTimeout(timer); setSync("✓ salvat", "ok"); }
+})();
+
+/* ---------- Notificări pe telefon (Web Push, server: Cloudflare sala-push) ---------- */
+const PUSH_URL = "https://sala-push.sandusinchevici.workers.dev/";
+const phoneId = (() => { try { return localStorage.salaPhone || (localStorage.salaPhone = crypto.randomUUID()); } catch(e) { return crypto.randomUUID(); } })();
+const pushCall = (op, data = {}) => fetch(PUSH_URL + op, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: phoneId, ...data }) }).then(r => { if (r.status >= 500) throw new Error(op + " " + r.status); return r.json().catch(() => ({})); });
+const keyBytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function pushOn(){
+  const btn = document.querySelector("#pushBtn");
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return alert("Deschide aplicația de pe iconița de pe ecranul principal, nu din Safari.");
+    if (await Notification.requestPermission() !== "granted") return alert("Notificările sunt blocate: Setări > Notificări > Sala.");
+    btn.textContent = "Se pornește…";
+    const reg = await navigator.serviceWorker.ready;
+    const { key } = await (await fetch(PUSH_URL + "key")).json();
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) });
+    const r = await pushCall("sub", { sub: sub.toJSON() });
+    if (r && r.result && String(r.result).startsWith("push ")) throw new Error(r.result);
+    btn.hidden = true;
+  } catch (e) { btn.textContent = "🔔 Pornește notificările"; alert("Nu a mers: " + (e && e.message || e)); }
+}
+let pushBusy = false;
+async function pushFlush(){
+  if (pushBusy) return; pushBusy = true;
+  try {
+    for (let q; (q = JSON.parse(localStorage.salaQueue || "[]")).length;) {
+      await pushCall(q[0].op, q[0]);
+      localStorage.salaQueue = JSON.stringify(JSON.parse(localStorage.salaQueue).slice(1));
+    }
+  } catch(e) {} finally { pushBusy = false; }
+}
+const pushQueue = (op, workout) => { try { localStorage.salaQueue = JSON.stringify([...JSON.parse(localStorage.salaQueue || "[]"), { op, workout, at: Date.now() }].slice(-10)); } catch(e) {} pushFlush(); };
+const pushWorkoutStart = workout => pushQueue("start", workout);
+const pushWorkoutEnd = workout => pushQueue("stop", workout);
+addEventListener("online", pushFlush);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pushFlush(); });
+(async () => {
+  if (!("serviceWorker" in navigator)) return;
+  try {
+    const reg = await navigator.serviceWorker.register("sw.js");
+    const sub = reg.pushManager && await reg.pushManager.getSubscription();
+    const on = sub && window.Notification && Notification.permission === "granted";
+    document.querySelector("#pushBtn").hidden = !!on;
+    if (on) pushCall("sub", { sub: sub.toJSON() }).catch(() => {});
+  } catch(e) {}
+  pushFlush();
 })();
 </script>
 
